@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guillermo Torres — Fractional design leadership</title>
+<meta name="description" content="Guillermo Torres is a fractional design leader and advisor in Sonoma County, focused on complex systems. Previously led design for Google Maps, Airbnb and Lyft.">
+<link rel="canonical" href="https://holaguillermo.com/design">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Guillermo Torres — Fractional design leadership">
+<meta property="og:description" content="Fractional design leadership for complex systems. Previously Google Maps, Airbnb and Lyft.">
+<meta property="og:url" content="https://holaguillermo.com/design">
+<meta property="og:image" content="https://holaguillermo.com/img/1182-lg.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/makers-mark.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+/* hola guillermo design system, design mood: dark clay ground, paper type, light terracotta accent. */
+:root {
+  --clay: #2a231e;
+  --paper: #efe7d4;
+  --dust: #d6cbb5;
+  --stone: #a8998a;
+  --accent: #e0664c;
+  --rule: rgba(239, 231, 212, 0.5);
+  --rule-soft: rgba(239, 231, 212, 0.25);
+
+  --font-display: 'Anton', 'Impact', 'Arial Narrow', sans-serif;
+  --font-serif: 'EB Garamond', 'Garamond', Georgia, serif;
+
+  --page-max: 1440px;
+  --gutter: clamp(20px, 4.5vw, 64px);
+  --section-gap: clamp(64px, 7vw, 96px);
+  --radius: 2px;
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background-color: var(--clay);
+  background-image: url('/assets/paper.png');
+  background-size: 512px 512px;
+  color: var(--paper);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--accent); text-decoration: none; transition: color .15s; }
+a:hover { color: var(--paper); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wrap {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+.ink {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 0.96;
+  color: transparent;
+  background-image: url('/assets/ink-light.png');
+  background-size: 512px 512px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  text-wrap: balance;
+  margin: 0;
+}
+.mark { padding-block: 36px 0; display: block; width: 36px; }
+.mark svg { width: 36px; height: auto; display: block; }
+
+/* Intro */
+.intro { padding-block: 64px var(--section-gap); }
+.intro h1 { font-size: clamp(48px, 6.4vw, 100px); max-width: 1200px; }
+.intro-copy {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--rule);
+  font-size: 20px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.intro-copy p { margin: 0; }
+.intro-copy p + p { color: var(--dust); }
+.intro-copy a { border-bottom: 1px solid var(--accent); }
+.intro-copy a:hover { border-color: var(--paper); }
+
+/* Case studies */
+.studies { padding-bottom: var(--section-gap); }
+.eyebrow {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--stone);
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 14px;
+  margin: 0;
+}
+.study-list { list-style: none; margin: 0; padding: 0; }
+.study {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 16px;
+  padding-block: 22px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.study-num { font-size: 15px; letter-spacing: 0.12em; color: var(--stone); font-variant-numeric: tabular-nums; }
+.study-name { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.2; }
+.study-name span { color: var(--stone); }
+.study-tag { font-style: italic; font-size: 17px; color: var(--stone); white-space: nowrap; }
+
+/* Contact */
+.contact {
+  padding-block: var(--section-gap);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  text-align: center;
+}
+.contact .ink { font-size: clamp(44px, 6vw, 88px); line-height: 1; }
+.button {
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: var(--accent);
+  color: var(--clay);
+  padding: 16px 32px;
+  border-radius: var(--radius);
+  transition: background .15s, color .15s;
+}
+.button:hover { background: var(--paper); color: var(--clay); }
+
+footer .wrap > div {
+  border-top: 1px solid var(--rule-soft);
+  padding-block: 28px 40px;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  font-size: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--stone);
+}
+footer a { color: var(--stone); }
+
+@media (max-width: 760px) {
+  .intro { padding-top: 40px; }
+  .intro-copy { grid-template-columns: minmax(0, 1fr); gap: 20px; font-size: 19px; }
+  .study { grid-template-columns: 40px minmax(0, 1fr); }
+  .study-tag { grid-column: 2; }
+}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <a class="mark" href="/design" aria-label="Guillermo Torres, design">
+    <svg viewBox="0 0 320 290" aria-hidden="true">
+      <polygon points="160,40 212,70 212,130 264,160 264,220 212,250 160,220 108,250 56,220 56,160 108,130 108,70" fill="none" stroke="#efe7d4" stroke-width="9"/>
+      <line x1="160" y1="160" x2="160" y2="40" stroke="#efe7d4" stroke-width="5"/>
+      <line x1="160" y1="160" x2="264" y2="220" stroke="#efe7d4" stroke-width="5"/>
+      <line x1="160" y1="160" x2="56" y2="220" stroke="#efe7d4" stroke-width="5"/>
+    </svg>
+  </a>
+</header>
+
+<main>
+  <section class="wrap intro" aria-labelledby="intro-title">
+    <h1 class="ink" id="intro-title">Fractional design leadership for complex systems</h1>
+    <div class="intro-copy">
+      <p>I'm a designer based in Sonoma County. I look for patterns and opportunities, then create engaging interactions between people, products and technology.</p>
+      <p>For over two decades, I've had the privilege of leading design for products like Google Maps, Airbnb and Lyft, reaching millions of people and earning several industry awards. I now work with companies as a fractional design leader and advisor, focused on complex systems. <a href="/">I also make sculptural ceramics</a>, which keeps my hands on craft and my eye on form.</p>
+    </div>
+  </section>
+
+  <section class="wrap studies" aria-labelledby="studies-title">
+    <h2 class="eyebrow" id="studies-title">Case studies</h2>
+    <ol class="study-list">
+      <li class="study"><span class="study-num">01</span><span class="study-name">Google Maps <span>· Directions</span></span><span class="study-tag">Coming January</span></li>
+      <li class="study"><span class="study-num">02</span><span class="study-name">Airbnb <span>· Pro Host</span></span><span class="study-tag">Coming January</span></li>
+      <li class="study"><span class="study-num">03</span><span class="study-name">Lyft <span>· Customer Care</span></span><span class="study-tag">Coming January</span></li>
+      <li class="study"><span class="study-num">04</span><span class="study-name">Circle <span>· Designing for AI</span></span><span class="study-tag">Coming January</span></li>
+      <li class="study"><span class="study-num">05</span><span class="study-name">Airbnb <span>· Insight Framework</span></span><span class="study-tag">Coming January</span></li>
+    </ol>
+  </section>
+
+  <section class="wrap contact" aria-labelledby="contact-title">
+    <h2 class="ink" id="contact-title">Let's work together</h2>
+    <a class="button" href="https://www.linkedin.com/in/guillermotorres" target="_blank" rel="noreferrer">Contact on LinkedIn</a>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><div>
+    <span>Guillermo Torres</span>
+    <a href="https://www.linkedin.com/in/guillermotorres" target="_blank" rel="noreferrer">LinkedIn</a>
+  </div></div>
+</footer>
+
+<!-- Cloudflare Web Analytics: cookie-free, no banner needed -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "18b633ed15da466e9ccc9a2a0c361ae4"}'></script>
+</body>
+</html>

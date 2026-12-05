@@ -4,7 +4,7 @@
 // Caption fields come from the "Art page captions" sheet: title, year, clay, glaze, dims (e.g. '14 × 6 × 6 in').
 // Leave a field empty ('') if it isn't known yet; the viewer skips empty fields.
 
-window.SHOW_PHOTO_REF = true; // set to false at launch
+window.SHOW_PHOTO_REF = false; // true shows IMG numbers in the viewer (handy when matching captions)
 
 window.PIECES = [
   { shots: ['1182'], alt: 'Tall raku-fired sculptural vessel with a metallic copper surface and folded, pinched walls',

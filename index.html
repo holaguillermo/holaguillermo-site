@@ -388,7 +388,7 @@ function render() {
   lbImg.alt = p.alt;
   document.getElementById('lb-count').textContent = (cur + 1) + ' / ' + PIECES.length;
   document.getElementById('lb-ref').textContent = window.SHOW_PHOTO_REF ? 'Ref. IMG_' + p.shots[0] : '';
-  document.getElementById('lb-title').textContent = p.title || 'Untitled';
+  document.getElementById('lb-title').textContent = p.title || '';
   document.getElementById('lb-detail').textContent = [p.year, p.clay, p.glaze, p.dims].filter(Boolean).join(' · ');
   lbViews.innerHTML = '';
   if (p.shots.length > 1) {
@@ -445,5 +445,7 @@ lb.addEventListener('touchend', e => {
   tx = null;
 });
 </script>
+<!-- Cloudflare Web Analytics: cookie-free, no banner needed -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "18b633ed15da466e9ccc9a2a0c361ae4"}'></script>
 </body>
 </html>
