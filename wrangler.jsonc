@@ -7,5 +7,7 @@
   "assets": {
     "directory": ".",
     "not_found_handling": "404-page"
-  }
+  },
+  // Branch previews (npx wrangler preview). Empty on purpose: everything above applies.
+  "previews": {}
 }
