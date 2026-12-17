@@ -130,13 +130,24 @@ a:hover { color: var(--ink); }
 
 /* The work */
 .work { padding-block: var(--section-gap); display: flex; flex-direction: column; gap: 32px; }
+/* Layered parallax gallery. Each piece sits on a 12-column grid (6 on phones), staggered,
+   and drifts at its own speed as you scroll. Slots and speeds live in the script below. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--grid-gap);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  row-gap: clamp(72px, 11vh, 140px);
+  align-items: start;
+  padding-block: clamp(16px, 4vh, 48px) clamp(48px, 10vh, 120px);
 }
-.grid .frame img { transition: opacity .15s; }
-.grid .open:hover img { opacity: .9; }
+.piece { min-width: 0; }
+.piece .open { will-change: transform; }
+.piece .frame img { height: 112%; margin-top: -6%; will-change: transform; transition: opacity .15s; }
+.piece .open:hover img { opacity: .9; }
+@media (prefers-reduced-motion: reduce) {
+  .piece .open, .piece .frame img { will-change: auto; }
+  .piece .frame img { height: 100%; margin-top: 0; }
+}
 
 /* Mood break */
 .mood .frame { aspect-ratio: 2 / 1; }
@@ -259,7 +270,6 @@ body.locked { overflow: hidden; }
 .lightbox[hidden] { display: none; }
 
 /* Responsive */
-@media (max-width: 1100px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 860px) {
   .intro, .about-grid { grid-template-columns: minmax(0, 1fr); }
   .intro { padding-block: 32px 48px; }
@@ -269,7 +279,7 @@ body.locked { overflow: hidden; }
   .mood img { object-position: 50% 60%; }
 }
 @media (max-width: 640px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); --grid-gap: 12px; }
+  .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); --grid-gap: 14px; row-gap: clamp(48px, 8vh, 80px); }
   .about-copy, .positioning { font-size: 19px; }
   .lb-bottom { flex-wrap: wrap; }
   .lb-nav { width: 100%; justify-content: space-between; }
@@ -363,7 +373,9 @@ body.locked { overflow: hidden; }
 const PIECES = window.PIECES;
 
 const grid = document.getElementById('grid');
-PIECES.slice(1).forEach((p, i) => {
+const pieces = PIECES.slice(1).map((p, i) => {
+  const cell = document.createElement('div');
+  cell.className = 'piece';
   const b = document.createElement('button');
   b.className = 'open frame';
   b.dataset.piece = String(i + 1);
@@ -374,8 +386,72 @@ PIECES.slice(1).forEach((p, i) => {
   img.loading = 'lazy';
   img.width = 900; img.height = 1200;
   b.appendChild(img);
-  grid.appendChild(b);
+  cell.appendChild(b);
+  grid.appendChild(cell);
+  return { cell, b, img };
 });
+
+// Layout: a repeating pattern of slots, each [grid column, row within the pattern, top offset (% of the piece's width)].
+// Every other pass through the pattern is mirrored left to right.
+// Speed is how much faster than the page a piece travels (bigger feels closer). Pieces in the left and right
+// lanes travel at different speeds, which gives the layered feel; pieces in the same lane stay close in speed
+// so they never run into each other.
+const LAYOUTS = {
+  wide: { cols: 12, rows: 3, lanes: { left: -0.12, right: -0.05, both: -0.08 }, slots: [
+    ['1 / 5',  1,  0], ['8 / 11', 1, 44],
+    ['3 / 6',  2, 10], ['9 / 13', 2,  0],
+    ['1 / 4',  3, 36], ['7 / 11', 3,  0],
+  ]},
+  narrow: { cols: 6, rows: 2, lanes: { left: -0.035, right: -0.06, both: -0.035 }, slots: [
+    ['1 / 6',  1,  0],
+    ['1 / 4',  2,  0], ['4 / 7',  2, 46],
+  ]},
+};
+const narrowMQ = matchMedia('(max-width: 640px)');
+const calmMQ = matchMedia('(prefers-reduced-motion: reduce)');
+let layout;
+
+function mirror(col, n) {
+  const [a, b] = col.split('/').map(Number);
+  return (n + 2 - b) + ' / ' + (n + 2 - a);
+}
+function place() {
+  layout = narrowMQ.matches ? LAYOUTS.narrow : LAYOUTS.wide;
+  const per = layout.slots.length;
+  pieces.forEach((pc, i) => {
+    const pass = Math.floor(i / per);
+    const [slotCol, row, top] = layout.slots[i % per];
+    const col = pass % 2 ? mirror(slotCol, layout.cols) : slotCol;
+    pc.cell.style.gridColumn = col;
+    pc.cell.style.gridRow = String(pass * layout.rows + row);
+    pc.cell.style.paddingTop = top + '%';
+    const [a, b] = col.split('/').map(Number);
+    const half = layout.cols / 2 + 1; // first column line of the right half
+    pc.speed = layout.lanes[b <= half ? 'left' : a >= half ? 'right' : 'both'];
+  });
+  move();
+}
+
+let ticking = false;
+function move() {
+  ticking = false;
+  const vh = innerHeight;
+  const calm = calmMQ.matches;
+  pieces.forEach(pc => {
+    if (calm) { pc.b.style.transform = pc.img.style.transform = ''; return; }
+    const r = pc.cell.getBoundingClientRect(); // the cell never moves, so this is the resting position
+    const d = r.bottom - r.width * 0.625 - vh / 2; // photo's centre (it sits at the bottom of the cell) vs. middle of the screen
+    pc.b.style.transform = 'translate3d(0,' + (-d * pc.speed).toFixed(1) + 'px,0)';
+    const inner = Math.max(-5, Math.min(5, (-d / vh) * 5));
+    pc.img.style.transform = 'translate3d(0,' + inner.toFixed(2) + '%,0)';
+  });
+}
+function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(move); } }
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', onScroll);
+narrowMQ.addEventListener('change', place);
+calmMQ.addEventListener('change', move);
+place();
 
 const lb = document.getElementById('lightbox');
 const lbImg = document.getElementById('lb-img');
