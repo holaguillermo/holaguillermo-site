@@ -128,6 +128,9 @@ a:hover { color: var(--ink); }
   border-radius: var(--photo-radius);
 }
 .open:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 4px; }
+/* `all: unset` above wipes .frame's clipping, so restore it for clickable photos.
+   clip-path keeps the corners rounded even while the photo is moving (Safari ignores overflow on moving layers). */
+.open.frame { overflow: hidden; clip-path: inset(0 round var(--photo-radius)); }
 
 /* The work */
 .work { padding-block: var(--section-gap); display: flex; flex-direction: column; gap: 32px; }
@@ -142,7 +145,7 @@ a:hover { color: var(--ink); }
   padding-block: clamp(16px, 4vh, 48px) clamp(48px, 10vh, 120px);
 }
 .piece { min-width: 0; }
-.piece .open { will-change: transform; }
+.piece .open { will-change: transform; aspect-ratio: 3 / 4; }
 .piece .frame img { height: 112%; margin-top: -6%; will-change: transform; transition: opacity .15s; }
 .piece .open:hover img { opacity: .9; }
 @media (prefers-reduced-motion: reduce) {
@@ -441,7 +444,7 @@ function move() {
   pieces.forEach(pc => {
     if (calm) { pc.b.style.transform = pc.img.style.transform = ''; return; }
     const r = pc.cell.getBoundingClientRect(); // the cell never moves, so this is the resting position
-    const d = r.bottom - r.width * 0.625 - vh / 2; // photo's centre (it sits at the bottom of the cell) vs. middle of the screen
+    const d = r.bottom - r.width * 2 / 3 - vh / 2; // photo's centre (it sits at the bottom of the cell) vs. middle of the screen
     pc.b.style.transform = 'translate3d(0,' + (-d * pc.speed).toFixed(1) + 'px,0)';
     const inner = Math.max(-5, Math.min(5, (-d / vh) * 5));
     pc.img.style.transform = 'translate3d(0,' + inner.toFixed(2) + '%,0)';
