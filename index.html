@@ -40,6 +40,7 @@
   --column-gap: clamp(32px, 4.5vw, 64px);
   --grid-gap: 20px;
   --radius: 2px;
+  --photo-radius: 12px;
   color-scheme: light;
 }
 html { scroll-behavior: smooth; }
@@ -88,7 +89,7 @@ a:hover { color: var(--ink); }
 .frame {
   aspect-ratio: 4 / 5;
   max-width: 100%;
-  border-radius: var(--radius);
+  border-radius: var(--photo-radius);
   overflow: hidden;
   background: var(--sand);
 }
@@ -124,7 +125,7 @@ a:hover { color: var(--ink); }
   all: unset;
   display: block;
   cursor: zoom-in;
-  border-radius: var(--radius);
+  border-radius: var(--photo-radius);
 }
 .open:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 4px; }
 
@@ -141,7 +142,6 @@ a:hover { color: var(--ink); }
   padding-block: clamp(16px, 4vh, 48px) clamp(48px, 10vh, 120px);
 }
 .piece { min-width: 0; }
-.piece .frame, .piece .open { border-radius: 12px; }
 .piece .open { will-change: transform; }
 .piece .frame img { height: 112%; margin-top: -6%; will-change: transform; transition: opacity .15s; }
 .piece .open:hover img { opacity: .9; }
@@ -254,7 +254,7 @@ footer a { color: var(--umber); }
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  border-radius: var(--radius);
+  border-radius: var(--photo-radius);
   display: block;
 }
 .lb-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
