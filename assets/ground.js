@@ -17,9 +17,9 @@
   }
   var PALETTES = {
     // Art side: paper ground, shapes settle into dust and sand.
-    light: { base: '#efe7d4', shape: '#ddd3bf', core: '#c9bea2', lift: '#f5efe2', grain: 0.055 },
+    light: { base: '#efe7d4', shape: '#d8cdb6', core: '#c4b799', lift: '#f5efe2', grain: 0.085 },
     // Design side: clay ground, shapes rise toward a muted umber.
-    dark:  { base: '#2a231e', shape: '#362d26', core: '#4a3f33', lift: '#241e1a', grain: 0.05 }
+    dark:  { base: '#2a231e', shape: '#3a3029', core: '#52453a', lift: '#231d19', grain: 0.075 }
   };
   var pal = PALETTES[mood] || PALETTES.light;
 
