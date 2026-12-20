@@ -68,6 +68,7 @@
     '  vec2 p = uv * 1.6 + vec2(uScroll * .07, -uScroll * .22);',
     '  vec2 q = vec2(fbm(p + vec2(0., t)), fbm(p + vec2(5.2, 1.3) - t * .8));',
     '  float f = fbm(p + 1.8 * q + vec2(t * .5, -t * .3));',
+    '  f = clamp((f - .48) * 1.7 + .5, 0., 1.);', // stretch so shapes read clearly
     // shapes thin out a little the further you scroll, then hold
     '  float thin = .12 * (1. - exp(-uScroll * .35));',
     '  float s = smoothstep(.36 + thin, .7, f);',
