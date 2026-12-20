@@ -62,7 +62,7 @@
   var ink = new Image();
   ink.src = '/assets/ink.png';
 
-  var thresh = null, outImg = null, dpr = 1, pad = 0, W = 0, H = 0, lines = [], fontCss = '', spacing = '0px', active = false, raf = 0, last = 0;
+  var intro = false, thresh = null, outImg = null, dpr = 1, pad = 0, W = 0, H = 0, lines = [], fontCss = '', spacing = '0px', active = false, raf = 0, last = 0;
 
   function layout() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -70,8 +70,10 @@
     var size = parseFloat(cs.fontSize);
     pad = Math.round(size * 0.35);
     var box = el.getBoundingClientRect();
-    W = Math.ceil(box.width) + pad * 2;
-    H = Math.ceil(box.height) + pad * 2;
+    var nW = Math.ceil(box.width) + pad * 2, nH = Math.ceil(box.height) + pad * 2;
+    var same = thresh && nW === W && nH === H && Math.round(W * dpr) === canvas.width;
+    W = nW; H = nH;
+    if (!same) {
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     // the scrape is computed at CSS-pixel resolution: cheaper, and the slightly chunky grit suits it
     mask.width = work.width = W; mask.height = work.height = H;
@@ -93,6 +95,7 @@
       thresh[y * W + x] = 25 + v * 220;
     }
     outImg = wctx.createImageData(W, H);
+    }
     fontCss = cs.fontStyle + ' ' + cs.fontWeight + ' ' + size + 'px ' + cs.fontFamily;
     spacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
 
@@ -149,6 +152,10 @@
     mctx.fillRect(0, 0, mask.width, mask.height);
     mctx.globalCompositeOperation = 'source-over';
     render();
+    if (intro && now - lastStroke > HEAL_SECONDS * 1000 * 0.75) {
+      intro = false;
+      document.documentElement.classList.remove('intro-pending');
+    }
     if (now - lastStroke > HEAL_SECONDS * 1000 + 400) {
       active = false;
       mctx.clearRect(0, 0, mask.width, mask.height);
@@ -202,6 +209,17 @@
       if (t) move(t.clientX, t.clientY, e.timeStamp);
     }, { passive: true });
     window.addEventListener('touchend', function () { prev = null; }, { passive: true });
+    // intro: start fully scraped and let it fill in, then reveal the rest of the hero
+    if (document.documentElement.classList.contains('intro-pending')) {
+      mctx.fillStyle = '#000';
+      mctx.fillRect(0, 0, mask.width, mask.height);
+      intro = true;
+      active = true;
+      lastStroke = performance.now();
+      render();
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    }
     var ro = new ResizeObserver(function () { layout(); });
     ro.observe(el);
     ink.onload = render;
