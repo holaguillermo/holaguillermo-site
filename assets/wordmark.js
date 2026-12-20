@@ -13,6 +13,8 @@
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   var HEAL_SECONDS = 2;    // roughly how long a scrape takes to fill back in
+  var INTRO_HEAL_SECONDS = 1; // how long the wordmark takes to fill in when the page opens
+  var healSeconds = HEAL_SECONDS;
   var MIN_R = 10, MAX_R = 46; // brush radius in CSS px, grows with speed
 
   var canvas = document.createElement('canvas');
@@ -148,16 +150,17 @@
     last = now;
     // heal: fade the scrape mask toward empty
     mctx.globalCompositeOperation = 'destination-out';
-    mctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, dt / HEAL_SECONDS * 1.4) + ')';
+    mctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, dt / healSeconds * 1.4) + ')';
     mctx.fillRect(0, 0, mask.width, mask.height);
     mctx.globalCompositeOperation = 'source-over';
     render();
-    if (intro && now - lastStroke > HEAL_SECONDS * 1000 * 0.75) {
+    if (intro && now - lastStroke > healSeconds * 1000 * 0.75) {
       intro = false;
       document.documentElement.classList.remove('intro-pending');
     }
-    if (now - lastStroke > HEAL_SECONDS * 1000 + 400) {
+    if (now - lastStroke > healSeconds * 1000 + 400) {
       active = false;
+      healSeconds = HEAL_SECONDS;
       mctx.clearRect(0, 0, mask.width, mask.height);
       render();
       raf = 0;
@@ -214,6 +217,7 @@
       mctx.fillStyle = '#000';
       mctx.fillRect(0, 0, mask.width, mask.height);
       intro = true;
+      healSeconds = INTRO_HEAL_SECONDS;
       active = true;
       lastStroke = performance.now();
       render();

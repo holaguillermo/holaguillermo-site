@@ -110,7 +110,7 @@ a:hover { color: var(--ink); }
 .wordmark { font-size: var(--type-wordmark); }
 /* Intro sequence: the wordmark fills in first (wordmark.js), then the copy and photo fade in.
    The class is added in <head> and removed by wordmark.js; a timeout removes it if the script never runs. */
-.intro-copy, .intro > .frame { transition: opacity .9s ease; }
+.intro-copy, .intro > .frame { transition: opacity .5s ease; }
 .intro-pending .wordmark:not(.scrape-live),
 .intro-pending .intro-copy,
 .intro-pending .intro > .frame { opacity: 0; }
@@ -361,7 +361,7 @@ body.locked { overflow: hidden; }
 <script>
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   document.documentElement.classList.add('intro-pending');
-  setTimeout(function () { document.documentElement.classList.remove('intro-pending'); }, 4500);
+  setTimeout(function () { document.documentElement.classList.remove('intro-pending'); }, 2500);
 }
 </script>
 </head>
