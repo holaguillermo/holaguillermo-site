@@ -1,5 +1,5 @@
 /*
- * Living ground: a quiet, grain-heavy field of soft shapes behind the page.
+ * Living ground: a quiet, lightly grained field of soft shapes behind the page.
  * Drifts on its own and shifts as you scroll. Neutral palette only.
  *
  * Usage: <script defer src="/assets/ground.js" data-mood="light|dark"></script>
@@ -17,9 +17,9 @@
   }
   var PALETTES = {
     // Art side: stone ground matched to the photo backdrops, shapes settle into warm grey.
-    light: { base: '#e7e2dc', shape: '#d4ccc4', core: '#b9afa5', lift: '#f3f0ec', grain: 0.1 },
+    light: { base: '#e7e2dc', shape: '#d4ccc4', core: '#b9afa5', lift: '#f3f0ec', grain: 0.05 },
     // Design side: clay ground, shapes rise toward a muted umber.
-    dark:  { base: '#2a231e', shape: '#4a3c30', core: '#75644d', lift: '#1f1915', grain: 0.09 }
+    dark:  { base: '#2a231e', shape: '#4a3c30', core: '#75644d', lift: '#1f1915', grain: 0.05 }
   };
   var pal = PALETTES[mood] || PALETTES.light;
 
@@ -78,10 +78,10 @@
     '  col = mix(col, uLift, l * .7);',
     '  col = mix(col, uShape, s);',
     '  col = mix(col, uCore, c * .75);',
-    // grain: fine, per pixel, re-rolled a few times a second; denser inside shapes
+    // grain: fine, per pixel, re-rolled a few times a second; slightly denser inside shapes
     '  float g = hash(gl_FragCoord.xy + uGrainSeed * 917.3) - .5;',
     '  float g2 = hash(gl_FragCoord.xy * .5 + uGrainSeed * 311.7) - .5;',
-    '  float grain = (g * .75 + g2 * .25) * uGrain * (.7 + .6 * s);',
+    '  float grain = (g * .75 + g2 * .25) * uGrain * (.85 + .3 * s);',
     '  gl_FragColor = vec4(col + grain, 1.);',
     '}'
   ].join('\n');
@@ -153,7 +153,7 @@
     if (now - lastFrame < 33) return; // ~30 fps is plenty for slow drift
     lastFrame = now;
     scroll += (scrollTarget() - scroll) * 0.08; // eased, so scroll feels weighty
-    if (now - lastGrain > 70) { grainSeed = (grainSeed + 0.618) % 1; lastGrain = now; } // ~14 grain changes/sec
+    if (now - lastGrain > 125) { grainSeed = (grainSeed + 0.618) % 1; lastGrain = now; } // ~8 grain changes/sec
     draw(now);
   }
 
