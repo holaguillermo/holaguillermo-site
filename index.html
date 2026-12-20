@@ -163,6 +163,7 @@ a:hover { color: var(--ink); }
 
 /* Collections. Each one stacks three parallax layers: the hero in front (fastest), the title and
    passage in the middle, and the other pieces at the back (slowest). Speeds live in the script below. */
+.collection, #about, #follow { scroll-margin-top: 48px; }
 .collections { display: flex; flex-direction: column; gap: clamp(96px, 14vh, 180px); padding-top: clamp(24px, 5vh, 64px); }
 .collection-head {
   display: grid;
@@ -207,6 +208,48 @@ a:hover { color: var(--ink); }
   .hero .open, .hero .frame img, .hero .frame video, .collection-text > div, .interlude > div { will-change: auto; }
   .hero .frame img, .hero .frame video { height: 100%; margin-top: 0; }
 }
+
+/* Section menu: a quiet list fixed on the left that appears once you scroll past the top image.
+   Below 1100px it becomes a small bar at the bottom that opens the list. Built by the script below. */
+.sections { position: fixed; z-index: 40; opacity: 0; visibility: hidden; transition: opacity .4s ease, visibility 0s linear .4s; }
+.sections.shown { opacity: 1; visibility: visible; transition: opacity .4s ease, visibility 0s; }
+.sections ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sections a {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; line-height: 1.3;
+  color: var(--umber);
+}
+.sections a { white-space: nowrap; }
+.sections a::before { content: ''; flex: none; width: 16px; height: 1px; background: currentColor; opacity: 0; transition: opacity .2s; }
+.sections a:hover { color: var(--terracotta); }
+.sections a[aria-current="true"] { color: var(--terracotta); }
+.sections a[aria-current="true"]::before { opacity: 1; }
+.sections-toggle { display: none; }
+@media (min-width: 1100px) {
+  .sections { left: max(24px, calc((100vw - var(--page-max)) / 2 - 190px)); top: 50%; transform: translateY(-50%); }
+  /* make room for the menu where the side margin is too narrow for it */
+  body.has-sections .wrap { padding-left: max(var(--gutter), calc(236px - (100vw - var(--page-max)) / 2)); }
+}
+@media (max-width: 1099px) {
+  .sections { left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: center; }
+  .sections-toggle {
+    all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 10px;
+    font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); white-space: nowrap;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border: 1px solid var(--rule-soft); border-radius: 999px; padding: 10px 18px;
+  }
+  .sections-toggle:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 3px; }
+  .sections-toggle .caret { font-size: 10px; transition: transform .2s; }
+  .sections-toggle[aria-expanded="true"] .caret { transform: rotate(180deg); }
+  .sections ol {
+    order: -1; margin-bottom: 8px; padding: 16px 22px; gap: 12px;
+    background: var(--paper); border: 1px solid var(--rule-soft); border-radius: 14px;
+    box-shadow: 0 8px 28px rgba(47, 42, 38, .12);
+  }
+  .sections ol[hidden] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .sections, .sections.shown { transition: none; } }
 
 /* Mood break */
 .mood .frame { aspect-ratio: 2 / 1; }
@@ -416,11 +459,16 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   </section>
   </div>
 
-  <section class="wrap follow" aria-labelledby="follow-title">
+  <section class="wrap follow" id="follow" aria-labelledby="follow-title">
     <h2 class="ink" id="follow-title">Follow the work</h2>
     <a class="button" href="https://instagram.com/hola_guillermo" target="_blank" rel="noreferrer">Follow on Instagram · @hola_guillermo</a>
   </section>
 </main>
+
+<nav class="sections" id="sections" aria-label="Sections">
+  <button class="sections-toggle" id="sections-toggle" aria-expanded="false" aria-controls="sections-list"><span id="sections-current">Sections</span><span class="caret" aria-hidden="true">▲</span></button>
+  <ol id="sections-list"></ol>
+</nav>
 
 <footer>
   <div class="wrap"><div>
@@ -624,6 +672,61 @@ addEventListener('resize', onScroll);
 narrowMQ.addEventListener('change', place);
 calmMQ.addEventListener('change', move);
 place();
+
+// Section menu: one link per collection, then About and Follow. Marks the section you're in,
+// appears once the top image is scrolled past, and on narrow screens folds into a bottom bar.
+(function () {
+  const nav = document.getElementById('sections');
+  const list = document.getElementById('sections-list');
+  const toggle = document.getElementById('sections-toggle');
+  const current = document.getElementById('sections-current');
+  const items = [];
+  function slug(t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  document.querySelectorAll('.collection').forEach(sec => {
+    const title = sec.querySelector('.collection-title').textContent;
+    if (!sec.id) sec.id = slug(title) || ('collection-' + (items.length + 1));
+    items.push({ sec, label: title });
+  });
+  items.push({ sec: document.getElementById('about'), label: 'About' });
+  items.push({ sec: document.getElementById('follow'), label: 'Follow' });
+  items.forEach(it => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = '#' + it.sec.id; a.textContent = it.label;
+    a.addEventListener('click', () => setOpen(false));
+    li.appendChild(a); list.appendChild(li);
+    it.a = a;
+  });
+  document.body.classList.add('has-sections');
+  const wideMQ = matchMedia('(min-width: 1100px)');
+  function setOpen(open) {
+    if (wideMQ.matches) { list.hidden = false; return; }
+    list.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+  toggle.addEventListener('click', () => setOpen(list.hidden));
+  document.addEventListener('click', e => { if (!nav.contains(e.target)) setOpen(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !list.hidden && !wideMQ.matches) { setOpen(false); toggle.focus(); } });
+  wideMQ.addEventListener('change', () => setOpen(false));
+  setOpen(false);
+
+  const intro = document.querySelector('.intro');
+  let pending = false;
+  function update() {
+    pending = false;
+    const vh = innerHeight;
+    nav.classList.toggle('shown', intro.getBoundingClientRect().bottom < vh * 0.4);
+    let on = null;
+    items.forEach(it => { if (it.sec.getBoundingClientRect().top < vh * 0.4) on = it; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) on = items[items.length - 1];
+    items.forEach(it => it.a.setAttribute('aria-current', String(it === on)));
+    current.textContent = on ? on.label : items[0].label;
+    if (!nav.classList.contains('shown')) setOpen(false);
+  }
+  addEventListener('scroll', () => { if (!pending) { pending = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', update);
+  update();
+})();
 
 const lb = document.getElementById('lightbox');
 const lbImg = document.getElementById('lb-img');
