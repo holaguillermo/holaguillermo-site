@@ -12,7 +12,7 @@
   if (!el) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  var HEAL_SECONDS = 1.5;  // time for a full scrape to fill back in
+  var HEAL_SECONDS = 2;    // roughly how long a scrape takes to fill back in
   var MIN_R = 10, MAX_R = 46; // brush radius in CSS px, grows with speed
 
   var canvas = document.createElement('canvas');
@@ -145,7 +145,7 @@
     last = now;
     // heal: fade the scrape mask toward empty
     mctx.globalCompositeOperation = 'destination-out';
-    mctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, dt / HEAL_SECONDS * 2.2) + ')';
+    mctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, dt / HEAL_SECONDS * 1.4) + ')';
     mctx.fillRect(0, 0, mask.width, mask.height);
     mctx.globalCompositeOperation = 'source-over';
     render();
