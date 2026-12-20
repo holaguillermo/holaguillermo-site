@@ -124,7 +124,7 @@
     ctx.font = fontCss;
     if ('letterSpacing' in ctx) ctx.letterSpacing = spacing;
     ctx.textBaseline = 'alphabetic';
-    var fill = '#c94631';
+    var fill = '#b04a33';
     if (ink.complete && ink.naturalWidth) {
       var p = ctx.createPattern(ink, 'repeat');
       if (p.setTransform) p.setTransform(new DOMMatrix().translate(pad, pad).scale(512 / ink.naturalWidth));

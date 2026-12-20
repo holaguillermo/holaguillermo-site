@@ -16,8 +16,8 @@
     return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
   }
   var PALETTES = {
-    // Art side: paper ground, shapes settle into dust and sand.
-    light: { base: '#efe7d4', shape: '#d2c5aa', core: '#b4a585', lift: '#f8f3e9', grain: 0.1 },
+    // Art side: stone ground matched to the photo backdrops, shapes settle into warm grey.
+    light: { base: '#e7e2dc', shape: '#d4ccc4', core: '#b9afa5', lift: '#f3f0ec', grain: 0.1 },
     // Design side: clay ground, shapes rise toward a muted umber.
     dark:  { base: '#2a231e', shape: '#4a3c30', core: '#75644d', lift: '#1f1915', grain: 0.09 }
   };
