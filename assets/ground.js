@@ -19,7 +19,7 @@
     // Art side: paper ground, shapes settle into dust and sand.
     light: { base: '#efe7d4', shape: '#d2c5aa', core: '#b4a585', lift: '#f8f3e9', grain: 0.1 },
     // Design side: clay ground, shapes rise toward a muted umber.
-    dark:  { base: '#2a231e', shape: '#423629', core: '#63533f', lift: '#1f1915', grain: 0.09 }
+    dark:  { base: '#2a231e', shape: '#4a3c30', core: '#75644d', lift: '#1f1915', grain: 0.09 }
   };
   var pal = PALETTES[mood] || PALETTES.light;
 
