@@ -10,8 +10,8 @@
 //   photos  The other pieces, in order. To put words between photos, drop in { text: '...' } where you want them,
 //           e.g. photos: ['1221', { text: 'A short note.' }, '1186']
 //
-// Add, remove or reorder collections freely. A piece can only show once, and the featured piece in the
-// intro (the first entry in pieces.js) shouldn't be listed here.
+// Add, remove or reorder collections freely. A piece can only show once, and the image at the
+// top image (the first entry in pieces.js) shouldn't be listed here.
 //
 // Matches the collection folders in photos/ceramics. "Standing forms" and "Pattern and line" are working names,
 // and the Biofilia passage is a placeholder.
@@ -21,7 +21,7 @@ window.COLLECTIONS = [
     title: 'Biofilia',
     text: 'Placeholder passage. A few lines about this collection: where it started, what you were chasing, what the clay kept doing.',
     hero: '1215',
-    photos: ['blackbird', 'sudanese-vase', '2122', '2144', '2146', '2131'],
+    photos: ['1182', 'blackbird', 'sudanese-vase', '2122', '2144', '2146', '2131'],
   },
   {
     title: 'Standing forms',

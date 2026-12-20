@@ -1,5 +1,5 @@
 // The work on the art page.
-// One entry per piece. The first entry is the featured piece in the intro.
+// One entry per piece. The first entry is the image at the top of the page (now a studio scene).
 // Where the rest appear, and in what order, is set in collections.js. A piece not listed there doesn't show.
 // shots: photo numbers (IMG_xxxx). The first shot is the grid image; any others are extra views in the viewer.
 // video: true for a piece shown as a silent looping video. Its shot is the file name: img/<name>.mp4, with img/<name>.jpg as the still.
@@ -9,6 +9,8 @@
 window.SHOW_PHOTO_REF = false; // true shows IMG numbers in the viewer (handy when matching captions)
 
 window.PIECES = [
+  { shots: ['scene-hero'], alt: 'Late afternoon light across a wooden table set with an offset cream vessel, a lidded black jar, a smoke-marked raku vessel, a teapot, a black bowl and a small planter',
+    title: '', year: '', clay: '', glaze: '', dims: '' },
   { shots: ['1182'], alt: 'Tall raku-fired sculptural vessel with a metallic copper surface and folded, pinched walls',
     title: '', year: '', clay: '', glaze: '', dims: '' },
   { shots: ['1215', '1225'], alt: 'Black double vessel joined by a looped bridge, holding dried lavender',
