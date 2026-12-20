@@ -108,6 +108,8 @@ a:hover { color: var(--ink); }
   padding-block: 40px 80px;
 }
 .wordmark { font-size: var(--type-wordmark); }
+/* Scraped-glaze wordmark: once the script runs, a canvas draws the ink and the HTML text stays for screen readers */
+.wordmark.scrape-live { position: relative; background-image: none; }
 .intro-copy {
   border-top: 1px solid var(--ink);
   margin-top: 28px;
@@ -304,7 +306,7 @@ body.locked { overflow: hidden; }
 <main>
   <section class="wrap intro" aria-label="Intro">
     <div>
-      <h1 class="ink wordmark"><span style="display:block">Hola</span><span style="display:block">Guillermo</span></h1>
+      <h1 class="ink wordmark" data-scrape><span style="display:block">Hola</span><span style="display:block">Guillermo</span></h1>
       <div class="intro-copy">
         <div class="descriptor">Sculptural ceramics. Form, explored with intent.</div>
         <p class="positioning">I'm an artist and designer based in Sonoma County. I explore form by intuition, drawing on patterns from nature and technology.</p>
@@ -527,6 +529,7 @@ lb.addEventListener('touchend', e => {
 </script>
 <!-- Cloudflare Web Analytics: cookie-free, no banner needed -->
 <script defer src="/assets/ground.js" data-mood="light"></script>
+<script defer src="/assets/wordmark.js"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "18b633ed15da466e9ccc9a2a0c361ae4"}'></script>
 </body>
 </html>
