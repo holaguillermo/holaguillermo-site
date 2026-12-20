@@ -1,5 +1,6 @@
 // The work on the art page.
-// One entry per piece. The first entry is the featured piece in the intro; the rest fill the grid in order.
+// One entry per piece. The first entry is the featured piece in the intro.
+// Where the rest appear, and in what order, is set in collections.js. A piece not listed there doesn't show.
 // shots: photo numbers (IMG_xxxx). The first shot is the grid image; any others are extra views in the viewer.
 // Caption fields come from the "Art page captions" sheet: title, year, clay, glaze, dims (e.g. '14 × 6 × 6 in').
 // Leave a field empty ('') if it isn't known yet; the viewer skips empty fields.

@@ -153,6 +153,53 @@ a:hover { color: var(--ink); }
   .piece .frame img { height: 100%; margin-top: 0; }
 }
 
+/* Collections. Each one stacks three parallax layers: the hero in front (fastest), the title and
+   passage in the middle, and the other pieces at the back (slowest). Speeds live in the script below. */
+.collections { display: flex; flex-direction: column; gap: clamp(96px, 14vh, 180px); padding-top: clamp(24px, 5vh, 64px); }
+.collection-head {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  row-gap: 32px;
+  align-items: center;
+}
+.hero { grid-column: 1 / 8; grid-row: 1; position: relative; z-index: 3; min-width: 0; }
+.hero .open { aspect-ratio: 4 / 5; will-change: transform; }
+.hero .frame img { height: 112%; margin-top: -6%; will-change: transform; transition: opacity .15s; }
+.hero .open:hover img { opacity: .9; }
+.collection-text { grid-column: 9 / 13; grid-row: 1; position: relative; z-index: 2; min-width: 0; }
+.collection-text > div { display: flex; flex-direction: column; gap: 20px; will-change: transform; }
+.collection.flip .hero { grid-column: 6 / 13; }
+.collection.flip .collection-text { grid-column: 1 / 5; }
+.collection.no-hero .collection-text { grid-column: 1 / 9; }
+.collection-title { font-size: clamp(36px, 4vw, 60px); }
+.collection-passage { font-size: var(--type-body-lg); line-height: 1.6; text-wrap: pretty; display: flex; flex-direction: column; gap: 16px; max-width: 560px; }
+.collection-passage p { margin: 0; }
+.collection .grid { position: relative; z-index: 1; }
+/* The first pieces tuck under the hero, so you see them slide out from behind it. */
+.collection:not(.no-hero) .collection-head + .grid { margin-top: clamp(-240px, -14vw, -80px); }
+.interlude {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--grid-gap);
+  position: relative;
+  z-index: 2;
+}
+.interlude > div {
+  grid-column: 4 / 10;
+  font-style: italic;
+  font-size: var(--type-body-lg);
+  line-height: 1.6;
+  text-wrap: pretty;
+  display: flex; flex-direction: column; gap: 16px;
+  will-change: transform;
+}
+.interlude p { margin: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .hero .open, .hero .frame img, .collection-text > div, .interlude > div { will-change: auto; }
+  .hero .frame img { height: 100%; margin-top: 0; }
+}
+
 /* Mood break */
 .mood .frame { aspect-ratio: 2 / 1; }
 .mood img { object-position: 50% 68%; }
@@ -284,6 +331,12 @@ body.locked { overflow: hidden; }
 }
 @media (max-width: 640px) {
   .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); --grid-gap: 14px; row-gap: clamp(48px, 8vh, 80px); }
+  .collection-head, .interlude { grid-template-columns: minmax(0, 1fr); }
+  .hero, .collection.flip .hero, .collection-text, .collection.flip .collection-text, .collection.no-hero .collection-text, .interlude > div { grid-column: 1 / -1; }
+  .collection-text { grid-row: 2; }
+  .collection:not(.no-hero) .collection-head + .grid { margin-top: 0; }
+  .collection.no-hero .collection-text { grid-row: 1; }
+  .collection-passage, .interlude > div { font-size: 19px; }
   .about-copy, .positioning { font-size: 19px; }
   .lb-bottom { flex-wrap: wrap; }
   .lb-nav { width: 100%; justify-content: space-between; }
@@ -317,7 +370,7 @@ body.locked { overflow: hidden; }
 
   <section class="wrap work" id="work" aria-labelledby="work-title">
     <h2 class="ink section-title" id="work-title">The work</h2>
-    <div class="grid" id="grid"></div>
+    <div class="collections" id="collections"></div>
   </section>
 
   <section class="wrap mood" aria-label="In the studio">
@@ -373,66 +426,137 @@ body.locked { overflow: hidden; }
 </div>
 
 <script src="/content/pieces.js"></script>
+<script src="/content/collections.js"></script>
 <script>
 const PIECES = window.PIECES;
+const COLLECTIONS = window.COLLECTIONS || [];
 
-const grid = document.getElementById('grid');
-const pieces = PIECES.slice(1).map((p, i) => {
-  const cell = document.createElement('div');
-  cell.className = 'piece';
-  const b = document.createElement('button');
-  b.className = 'open frame';
-  b.dataset.piece = String(i + 1);
+// Look pieces up by their first photo number.
+const byPhoto = new Map(PIECES.map((p, i) => [String(p.shots[0]), i]));
+const used = new Set([0]); // the featured piece in the intro
+const ORDER = [0];         // viewer order follows the page: featured piece, then each collection top to bottom
+function pieceFor(ref) {
+  const i = byPhoto.get(String(ref));
+  if (i === undefined) { console.warn('collections.js: no piece in pieces.js starts with photo ' + ref); return null; }
+  if (used.has(i)) { console.warn('collections.js: photo ' + ref + ' is listed more than once'); return null; }
+  used.add(i); ORDER.push(i);
+  return i;
+}
+function el(tag, cls) { const e = document.createElement(tag); if (cls) e.className = cls; return e; }
+function paragraphs(text, cls) {
+  const box = el('div', cls);
+  [].concat(text).filter(Boolean).forEach(t => { const p = el('p'); p.textContent = t; box.appendChild(p); });
+  return box;
+}
+function photoButton(i, large) {
+  const p = PIECES[i];
+  const b = el('button', 'open frame');
+  b.dataset.piece = String(i);
   b.setAttribute('aria-label', 'Enlarge: ' + p.alt);
-  const img = document.createElement('img');
-  img.src = '/img/' + p.shots[0] + '.jpg';
+  const img = el('img');
+  img.src = '/img/' + p.shots[0] + (large ? '-lg' : '') + '.jpg';
   img.alt = p.alt;
   img.loading = 'lazy';
-  img.width = 900; img.height = 1200;
+  img.width = large ? 2000 : 900; img.height = large ? 2667 : 1200;
   b.appendChild(img);
-  cell.appendChild(b);
-  grid.appendChild(cell);
-  return { cell, b, img };
+  return { b, img };
+}
+
+// Everything that drifts. kind: 'hero' | 'text' | 'piece'. rest = the element that stays put (measured),
+// move = the element that's shifted, img = photo inside that gets the small inner drift.
+const movers = [];
+const grids = []; // each run of photos between text breaks is its own grid, so the stagger restarts after words
+
+const root = document.getElementById('collections');
+COLLECTIONS.forEach((c, ci) => {
+  const sec = el('section', 'collection');
+  const id = 'collection-' + (ci + 1);
+  sec.setAttribute('aria-labelledby', id);
+  const head = el('div', 'collection-head');
+  const heroIdx = c.hero ? pieceFor(c.hero) : null;
+  if (heroIdx !== null) {
+    if (ci % 2) sec.classList.add('flip');
+    const wrap = el('div', 'hero');
+    const { b, img } = photoButton(heroIdx, true);
+    wrap.appendChild(b); head.appendChild(wrap);
+    movers.push({ kind: 'hero', rest: wrap, move: b, img });
+  } else sec.classList.add('no-hero');
+  const textWrap = el('div', 'collection-text');
+  const inner = el('div');
+  const h = el('h3', 'ink collection-title'); h.id = id; h.textContent = c.title || '';
+  inner.appendChild(h);
+  if (c.text && [].concat(c.text).some(Boolean)) inner.appendChild(paragraphs(c.text, 'collection-passage'));
+  textWrap.appendChild(inner); head.appendChild(textWrap);
+  movers.push({ kind: 'text', rest: textWrap, move: inner });
+  sec.appendChild(head);
+
+  let grid = null, runs = 0;
+  (c.photos || []).forEach(item => {
+    if (item && typeof item === 'object') {
+      if (!item.text) return;
+      grid = null;
+      const brk = el('div', 'interlude');
+      const words = paragraphs(item.text);
+      brk.appendChild(words); sec.appendChild(brk);
+      movers.push({ kind: 'text', rest: brk, move: words });
+      return;
+    }
+    const i = pieceFor(item);
+    if (i === null) return;
+    // Start the stagger under the hero's side, then alternate sides for each run of photos after it.
+    if (!grid) { grid = { el: el('div', 'grid'), pieces: [], flip: (sec.classList.contains('flip') ? 1 : 0) + runs++ }; grids.push(grid); sec.appendChild(grid.el); }
+    const cell = el('div', 'piece');
+    const { b, img } = photoButton(i, false);
+    cell.appendChild(b); grid.el.appendChild(cell);
+    const m = { kind: 'piece', rest: cell, move: b, img };
+    grid.pieces.push(m); movers.push(m);
+  });
+  root.appendChild(sec);
 });
 
-// Layout: a repeating pattern of slots, each [grid column, row within the pattern, top offset (% of the piece's width)].
+// Speeds: how much faster than the page each layer travels (bigger feels closer).
+// Back-layer pieces use lanes: left and right lanes travel at different speeds for the layered feel;
+// pieces in the same lane stay close in speed so they never run into each other.
+const SPEEDS = {
+  wide:   { hero: -0.18, text: -0.10, lanes: { left: -0.07, right: -0.03, both: -0.05 } },
+  narrow: { hero: -0.09, text: -0.055, lanes: { left: -0.025, right: -0.04, both: -0.025 } },
+};
+// Back-layer layout: a repeating pattern of slots, each [grid column, row within the pattern, top offset (% of the piece's width)].
 // Every other pass through the pattern is mirrored left to right.
-// Speed is how much faster than the page a piece travels (bigger feels closer). Pieces in the left and right
-// lanes travel at different speeds, which gives the layered feel; pieces in the same lane stay close in speed
-// so they never run into each other.
 const LAYOUTS = {
-  wide: { cols: 12, rows: 3, lanes: { left: -0.12, right: -0.05, both: -0.08 }, slots: [
+  wide: { cols: 12, rows: 3, slots: [
     ['1 / 5',  1,  0], ['8 / 11', 1, 44],
     ['3 / 6',  2, 10], ['9 / 13', 2,  0],
     ['1 / 4',  3, 36], ['7 / 11', 3,  0],
   ]},
-  narrow: { cols: 6, rows: 2, lanes: { left: -0.035, right: -0.06, both: -0.035 }, slots: [
+  narrow: { cols: 6, rows: 2, slots: [
     ['1 / 6',  1,  0],
     ['1 / 4',  2,  0], ['4 / 7',  2, 46],
   ]},
 };
 const narrowMQ = matchMedia('(max-width: 640px)');
 const calmMQ = matchMedia('(prefers-reduced-motion: reduce)');
-let layout;
 
 function mirror(col, n) {
   const [a, b] = col.split('/').map(Number);
   return (n + 2 - b) + ' / ' + (n + 2 - a);
 }
 function place() {
-  layout = narrowMQ.matches ? LAYOUTS.narrow : LAYOUTS.wide;
+  const size = narrowMQ.matches ? 'narrow' : 'wide';
+  const layout = LAYOUTS[size], speeds = SPEEDS[size];
   const per = layout.slots.length;
-  pieces.forEach((pc, i) => {
-    const pass = Math.floor(i / per);
+  grids.forEach(g => g.pieces.forEach((pc, i) => {
+    const pass = Math.floor(i / per) + g.flip;
     const [slotCol, row, top] = layout.slots[i % per];
     const col = pass % 2 ? mirror(slotCol, layout.cols) : slotCol;
-    pc.cell.style.gridColumn = col;
-    pc.cell.style.gridRow = String(pass * layout.rows + row);
-    pc.cell.style.paddingTop = top + '%';
+    pc.rest.style.gridColumn = col;
+    pc.rest.style.gridRow = String(Math.floor(i / per) * layout.rows + row);
+    pc.rest.style.paddingTop = top + '%';
     const [a, b] = col.split('/').map(Number);
     const half = layout.cols / 2 + 1; // first column line of the right half
-    pc.speed = layout.lanes[b <= half ? 'left' : a >= half ? 'right' : 'both'];
-  });
+    pc.speed = speeds.lanes[b <= half ? 'left' : a >= half ? 'right' : 'both'];
+  }));
+  movers.forEach(m => { if (m.kind !== 'piece') m.speed = speeds[m.kind]; });
   move();
 }
 
@@ -441,13 +565,17 @@ function move() {
   ticking = false;
   const vh = innerHeight;
   const calm = calmMQ.matches;
-  pieces.forEach(pc => {
-    if (calm) { pc.b.style.transform = pc.img.style.transform = ''; return; }
-    const r = pc.cell.getBoundingClientRect(); // the cell never moves, so this is the resting position
-    const d = r.bottom - r.width * 2 / 3 - vh / 2; // photo's centre (it sits at the bottom of the cell) vs. middle of the screen
-    pc.b.style.transform = 'translate3d(0,' + (-d * pc.speed).toFixed(1) + 'px,0)';
-    const inner = Math.max(-5, Math.min(5, (-d / vh) * 5));
-    pc.img.style.transform = 'translate3d(0,' + inner.toFixed(2) + '%,0)';
+  movers.forEach(m => {
+    if (calm) { m.move.style.transform = ''; if (m.img) m.img.style.transform = ''; return; }
+    const r = m.rest.getBoundingClientRect(); // the resting element never moves, so this is where it sits
+    if (r.bottom < -vh || r.top > 2 * vh) return; // far off screen: skip
+    // centre of what moves vs. middle of the screen (a piece's photo sits at the bottom of its cell)
+    const d = (m.kind === 'piece' ? r.bottom - r.width * 2 / 3 : r.top + r.height / 2) - vh / 2;
+    m.move.style.transform = 'translate3d(0,' + (-d * m.speed).toFixed(1) + 'px,0)';
+    if (m.img) {
+      const inner = Math.max(-5, Math.min(5, (-d / vh) * 5));
+      m.img.style.transform = 'translate3d(0,' + inner.toFixed(2) + '%,0)';
+    }
   });
 }
 function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(move); } }
@@ -460,13 +588,13 @@ place();
 const lb = document.getElementById('lightbox');
 const lbImg = document.getElementById('lb-img');
 const lbViews = document.getElementById('lb-views');
-let cur = 0, shot = 0, opener = null;
+let pos = 0, cur = 0, shot = 0, opener = null; // pos = place in ORDER, cur = index in PIECES
 
 function render() {
   const p = PIECES[cur];
   lbImg.src = '/img/' + p.shots[shot] + '-lg.jpg';
   lbImg.alt = p.alt;
-  document.getElementById('lb-count').textContent = (cur + 1) + ' / ' + PIECES.length;
+  document.getElementById('lb-count').textContent = (pos + 1) + ' / ' + ORDER.length;
   document.getElementById('lb-ref').textContent = window.SHOW_PHOTO_REF ? 'Ref. IMG_' + p.shots[0] : '';
   document.getElementById('lb-title').textContent = p.title || '';
   document.getElementById('lb-detail').textContent = [p.year, p.clay, p.glaze, p.dims].filter(Boolean).join(' · ');
@@ -483,13 +611,13 @@ function render() {
     });
   }
   // Preload neighbours
-  [cur - 1, cur + 1].forEach(n => {
-    const q = PIECES[(n + PIECES.length) % PIECES.length];
+  [pos - 1, pos + 1].forEach(n => {
+    const q = PIECES[ORDER[(n + ORDER.length) % ORDER.length]];
     new Image().src = '/img/' + q.shots[0] + '-lg.jpg';
   });
 }
 function openAt(i, from) {
-  cur = i; shot = 0; opener = from || null;
+  pos = Math.max(0, ORDER.indexOf(i)); cur = ORDER[pos]; shot = 0; opener = from || null;
   render();
   lb.hidden = false;
   document.body.classList.add('locked');
@@ -500,7 +628,7 @@ function close() {
   document.body.classList.remove('locked');
   if (opener) opener.focus();
 }
-function step(d) { cur = (cur + d + PIECES.length) % PIECES.length; shot = 0; render(); }
+function step(d) { pos = (pos + d + ORDER.length) % ORDER.length; cur = ORDER[pos]; shot = 0; render(); }
 
 document.addEventListener('click', e => {
   const b = e.target.closest('.open');
