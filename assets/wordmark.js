@@ -22,10 +22,8 @@
   if (!ctx) return;
 
   var mask = document.createElement('canvas');   // how much ink is scraped, 0..1 alpha
-  var mctx = mask.getContext('2d');
-  var grain = document.createElement('canvas');  // static speckle so scrapes stay grainy
-  var gctx = grain.getContext('2d');
-  var work = document.createElement('canvas');   // mask × grain, per frame
+  var mctx = mask.getContext('2d', { willReadFrequently: true });
+    var work = document.createElement('canvas');   // thresholded scrape, per frame
   var wctx = work.getContext('2d');
 
   // Brushes: soft discs eaten by noise, so the scrape edge is broken like worn glaze.
@@ -64,7 +62,7 @@
   var ink = new Image();
   ink.src = '/assets/ink.png';
 
-  var dpr = 1, pad = 0, W = 0, H = 0, lines = [], fontCss = '', spacing = '0px', active = false, raf = 0, last = 0;
+  var thresh = null, outImg = null, dpr = 1, pad = 0, W = 0, H = 0, lines = [], fontCss = '', spacing = '0px', active = false, raf = 0, last = 0;
 
   function layout() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -74,18 +72,27 @@
     var box = el.getBoundingClientRect();
     W = Math.ceil(box.width) + pad * 2;
     H = Math.ceil(box.height) + pad * 2;
-    [canvas, mask, work].forEach(function (c) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); });
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    // the scrape is computed at CSS-pixel resolution: cheaper, and the slightly chunky grit suits it
+    mask.width = work.width = W; mask.height = work.height = H;
     canvas.style.left = -pad + 'px';
     canvas.style.top = -pad + 'px';
     canvas.style.width = W + 'px';
     canvas.style.height = H + 'px';
 
-    // grain field the size of the canvas: alpha .45..1, so scraped areas keep a little ink in the pits
-    grain.width = mask.width; grain.height = mask.height;
-    var g = gctx.createImageData(grain.width, grain.height), gd = g.data;
-    for (var i = 0; i < gd.length; i += 4) { gd[i + 3] = 115 + Math.random() * 140; }
-    gctx.putImageData(g, 0, 0);
-
+    // threshold field: clumpy noise + fine grit. A pixel is scraped while the scrape amount is above it,
+    // so the ink comes back speck by speck instead of fading.
+    var n = W * H, cell = 7, cw = Math.ceil(W / cell) + 2, ch = Math.ceil(H / cell) + 2, coarse = new Float32Array(cw * ch);
+    for (var i = 0; i < coarse.length; i++) coarse[i] = Math.random();
+    thresh = new Uint8Array(n);
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+      var gx = x / cell, gy = y / cell, ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy;
+      var c0 = coarse[iy * cw + ix] * (1 - fx) + coarse[iy * cw + ix + 1] * fx;
+      var c1 = coarse[(iy + 1) * cw + ix] * (1 - fx) + coarse[(iy + 1) * cw + ix + 1] * fx;
+      var v = (c0 * (1 - fy) + c1 * fy) * 0.6 + Math.random() * 0.4;
+      thresh[y * W + x] = 25 + v * 220;
+    }
+    outImg = wctx.createImageData(W, H);
     fontCss = cs.fontStyle + ' ' + cs.fontWeight + ' ' + size + 'px ' + cs.fontFamily;
     spacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
 
@@ -122,12 +129,11 @@
     lines.forEach(function (l) { ctx.fillText(l.text, l.x, l.y); });
 
     if (active) {
-      // scraped amount × grain, then cut it out of the ink
-      wctx.globalCompositeOperation = 'copy';
-      wctx.drawImage(mask, 0, 0);
-      wctx.globalCompositeOperation = 'destination-in';
-      wctx.drawImage(grain, 0, 0);
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      var src = mctx.getImageData(0, 0, W, H).data, out = outImg.data;
+      for (var i = 0, j = 3; i < thresh.length; i++, j += 4) out[j] = src[j] > thresh[i] ? 255 : 0;
+      wctx.putImageData(outImg, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = false;
       ctx.globalCompositeOperation = 'destination-out';
       ctx.drawImage(work, 0, 0);
       ctx.globalCompositeOperation = 'source-over';
@@ -139,7 +145,7 @@
     last = now;
     // heal: fade the scrape mask toward empty
     mctx.globalCompositeOperation = 'destination-out';
-    mctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, dt / HEAL_SECONDS * 1.6) + ')';
+    mctx.fillStyle = 'rgba(0,0,0,' + Math.min(1, dt / HEAL_SECONDS * 2.2) + ')';
     mctx.fillRect(0, 0, mask.width, mask.height);
     mctx.globalCompositeOperation = 'source-over';
     render();
@@ -155,9 +161,9 @@
 
   var prev = null, lastStroke = 0;
   function stamp(x, y, r) {
-    var b = brushes[(Math.random() * brushes.length) | 0], s = r * 2 * dpr;
+    var b = brushes[(Math.random() * brushes.length) | 0], s = r * 2;
     mctx.save();
-    mctx.translate(x * dpr, y * dpr);
+    mctx.translate(x, y);
     mctx.rotate(Math.random() * Math.PI * 2);
     mctx.drawImage(b, -s / 2, -s / 2, s, s);
     mctx.restore();
