@@ -17,9 +17,9 @@
   }
   var PALETTES = {
     // Art side: paper ground, shapes settle into dust and sand.
-    light: { base: '#efe7d4', shape: '#d8cdb6', core: '#c4b799', lift: '#f5efe2', grain: 0.085 },
+    light: { base: '#efe7d4', shape: '#d2c5aa', core: '#b4a585', lift: '#f8f3e9', grain: 0.1 },
     // Design side: clay ground, shapes rise toward a muted umber.
-    dark:  { base: '#2a231e', shape: '#3a3029', core: '#52453a', lift: '#231d19', grain: 0.075 }
+    dark:  { base: '#2a231e', shape: '#423629', core: '#63533f', lift: '#1f1915', grain: 0.09 }
   };
   var pal = PALETTES[mood] || PALETTES.light;
 
@@ -70,9 +70,9 @@
     '  float f = fbm(p + 1.8 * q + vec2(t * .5, -t * .3));',
     // shapes thin out a little the further you scroll, then hold
     '  float thin = .12 * (1. - exp(-uScroll * .35));',
-    '  float s = smoothstep(.42 + thin, .78, f);',
-    '  float c = smoothstep(.58 + thin, .9, f);',
-    '  float l = smoothstep(.36, .16, f);',
+    '  float s = smoothstep(.36 + thin, .7, f);',
+    '  float c = smoothstep(.52 + thin, .82, f);',
+    '  float l = smoothstep(.4, .18, f);',
     '  vec3 col = uBase;',
     '  col = mix(col, uLift, l * .7);',
     '  col = mix(col, uShape, s);',
