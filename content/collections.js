@@ -21,12 +21,12 @@ window.COLLECTIONS = [
     title: 'Biofilia',
     text: 'Placeholder passage. A few lines about this collection: where it started, what you were chasing, what the clay kept doing.',
     hero: '1215',
-    photos: ['1221', '1186', 'blackbird', '1196', '1130', '1110', 'sudanese-vase'],
+    photos: ['blackbird', 'sudanese-vase', '2122', '2144', '2146', '2131'],
   },
   {
     title: 'Standing forms',
-    hero: '2146',
-    photos: ['2122', '2144', '2131'],
+    hero: '1221',
+    photos: ['1186', '1196', '1130', '1110'],
   },
   {
     title: 'Pattern and line',
