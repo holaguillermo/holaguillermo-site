@@ -11,7 +11,7 @@ window.SHOW_PHOTO_REF = false; // true shows IMG numbers in the viewer (handy wh
 window.PIECES = [
   { shots: ['1182'], alt: 'Tall raku-fired sculptural vessel with a metallic copper surface and folded, pinched walls',
     title: '', year: '', clay: '', glaze: '', dims: '' },
-  { shots: ['1215', '1225', '1107'], alt: 'Black double vessel joined by a looped bridge, holding dried lavender',
+  { shots: ['1215', '1225'], alt: 'Black double vessel joined by a looped bridge, holding dried lavender',
     title: '', year: '', clay: '', glaze: '', dims: '' },
   { shots: ['1221'], alt: 'Cream stoneware vessel built from two offset, stacked forms',
     title: '', year: '', clay: '', glaze: '', dims: '' },
