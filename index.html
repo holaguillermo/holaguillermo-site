@@ -176,6 +176,7 @@ a:hover { color: var(--ink); }
 .hero .open { aspect-ratio: 4 / 5; will-change: transform; }
 .hero .frame img, .hero .frame video { height: 112%; margin-top: -6%; will-change: transform; transition: opacity .15s; }
 .hero .open:hover img, .hero .open:hover video { opacity: .9; }
+.open.whole img { height: 100% !important; margin-top: 0 !important; transform: none !important; }
 .collection-text { grid-column: 9 / 13; grid-row: 1; position: relative; z-index: 2; min-width: 0; }
 .collection-text > div { display: flex; flex-direction: column; gap: 20px; will-change: transform; }
 .collection.flip .hero { grid-column: 6 / 13; }
@@ -553,6 +554,14 @@ function photoButton(i, large) {
     img.alt = p.alt;
     img.loading = 'lazy';
     img.width = large ? 2000 : 900; img.height = large ? 2667 : 1200;
+    // Landscape photos (like group shots) keep their own shape, uncropped, instead of the portrait frame.
+    img.addEventListener('load', () => {
+      if (img.naturalWidth > img.naturalHeight) {
+        b.style.aspectRatio = img.naturalWidth + ' / ' + img.naturalHeight;
+        b.classList.add('whole');
+        img.style.transform = '';
+      }
+    });
   }
   b.appendChild(img);
   return { b, img };
@@ -673,7 +682,7 @@ function move() {
     // upward at its own speed. Layers only overlap while scrolling away, never while arriving.
     const lift = Math.min(0, d);
     m.move.style.transform = 'translate3d(0,' + (-lift * m.speed).toFixed(1) + 'px,0)';
-    if (m.img) {
+    if (m.img && !m.move.classList.contains('whole')) {
       const inner = Math.max(-5, Math.min(5, (-d / vh) * 5));
       m.img.style.transform = 'translate3d(0,' + inner.toFixed(2) + '%,0)';
     }
