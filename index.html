@@ -148,9 +148,9 @@ a:hover { color: var(--ink); }
   display: grid;
   grid-template-columns: repeat(24, minmax(0, 1fr));
   column-gap: var(--grid-gap);
-  row-gap: clamp(72px, 11vh, 140px);
+  row-gap: clamp(32px, 5vh, 64px);
   align-items: start;
-  padding-block: clamp(16px, 4vh, 48px) clamp(48px, 10vh, 120px);
+  padding-block: clamp(12px, 3vh, 32px) clamp(24px, 5vh, 64px);
 }
 .piece { min-width: 0; }
 .piece .open { will-change: transform; aspect-ratio: 3 / 4; }
@@ -164,7 +164,7 @@ a:hover { color: var(--ink); }
 /* Collections. Each one stacks three parallax layers: the hero in front (fastest), the title and
    passage in the middle, and the other pieces at the back (slowest). Speeds live in the script below. */
 .collection, #about, #follow { scroll-margin-top: 48px; }
-.collections { display: flex; flex-direction: column; gap: clamp(96px, 14vh, 180px); padding-top: clamp(24px, 5vh, 64px); }
+.collections { display: flex; flex-direction: column; gap: clamp(72px, 10vh, 128px); padding-top: clamp(24px, 5vh, 64px); }
 .collection-head {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -398,7 +398,7 @@ body.locked { overflow: hidden; }
   .mood img { object-position: 50% 50%; }
 }
 @media (max-width: 640px) {
-  .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); --grid-gap: 14px; row-gap: clamp(48px, 8vh, 80px); }
+  .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); --grid-gap: 14px; row-gap: clamp(28px, 5vh, 48px); }
   .collection-head, .interlude { grid-template-columns: minmax(0, 1fr); }
   .hero, .collection.flip .hero, .collection-text, .collection.flip .collection-text, .collection.no-hero .collection-text, .interlude > div { grid-column: 1 / -1; }
   .collection-text { grid-row: 2; }
@@ -631,15 +631,15 @@ const SPEEDS = {
 // No two slots share a left or right edge, tops are staggered, and none line up with the hero's edges.
 const LAYOUTS = {
   wide: { cols: 24, rows: 3, slots: [
-    ['3 / 11',  1,  0], ['16 / 22', 1, 40],
-    ['6 / 12',  2, 14], ['17 / 24', 2,  0],
-    ['2 / 8',   3, 30], ['13 / 20', 3,  4],
+    ['3 / 11',  1,  0], ['16 / 22', 1, 24],
+    ['6 / 12',  2,  8], ['17 / 24', 2,  0],
+    ['2 / 8',   3, 18], ['13 / 20', 3,  3],
   ]},
   narrow: { cols: 12, rows: 4, slots: [
     ['3 / 10',  1,  0],
-    ['1 / 7',   2, 14], ['8 / 13',  2, 38],
+    ['1 / 7',   2,  8], ['8 / 13',  2, 24],
     ['5 / 12',  3,  0],
-    ['2 / 9',   4, 20],
+    ['2 / 9',   4, 12],
   ]},
 };
 const narrowMQ = matchMedia('(max-width: 640px)');

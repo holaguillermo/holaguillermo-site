@@ -30,8 +30,8 @@ window.COLLECTIONS = [
   },
   {
     title: 'Pattern and line',
-    hero: '1226',
-    photos: ['1212', '1122', '1106', '1631'],
+    hero: '1631',
+    photos: ['1226', '1212', '1122', '1106'],
   },
   {
     title: 'Figurative',
