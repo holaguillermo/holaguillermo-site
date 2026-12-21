@@ -13,13 +13,12 @@
 // Add, remove or reorder collections freely. A piece can only show once, and the image at the top
 // (the first entry in pieces.js) shouldn't be listed here.
 //
-// Matches the collection folders in photos/ceramics. "Standing forms" and "Pattern and line" are working names,
-// and the Biofilia passage is a placeholder.
+// Matches the collection folders in photos/ceramics. "Standing forms" and "Pattern and line" are working names.
 
 window.COLLECTIONS = [
   {
     title: 'Biofilia',
-    text: 'Placeholder passage. A few lines about this collection: where it started, what you were chasing, what the clay kept doing.',
+    text: 'Exploring the tendency to seek connections with nature and other living things',
     hero: '2131',
     photos: ['1182', '1215', 'blackbird', 'sudanese-vase', '2122', '2144', '2146'],
   },
