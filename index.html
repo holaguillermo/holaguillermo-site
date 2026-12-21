@@ -669,9 +669,16 @@ function place() {
     g.pieces.forEach((pc, i) => {
       const pass = Math.floor(i / per) + g.flip;
       const slotCol = layout.slots[i % per][0];
-      const col = pass % 2 ? mirror(slotCol, layout.cols) : slotCol;
-      const [a, b] = col.split('/').map(Number);
-      const lane = b <= half ? 'left' : a >= half ? 'right' : 'both';
+      let col = pass % 2 ? mirror(slotCol, layout.cols) : slotCol;
+      let [a, b] = col.split('/').map(Number);
+      let lane = b <= half ? 'left' : a >= half ? 'right' : 'both';
+      // The last piece never trails alone at the bottom: if the other lane frees up sooner, it moves across.
+      if (i === g.pieces.length - 1 && lane !== 'both') {
+        const other = lane === 'left' ? 'right' : 'left';
+        if (cursor[other] < cursor[lane]) {
+          col = mirror(col, layout.cols); [a, b] = col.split('/').map(Number); lane = other;
+        }
+      }
       const w = (b - a) * colW + (b - a - 1) * gapX;
       const ratio = pc.move.classList.contains('whole') && pc.img.naturalWidth ? pc.img.naturalHeight / pc.img.naturalWidth : 4 / 3;
       const rows = Math.ceil(w * ratio / ROW);
