@@ -141,16 +141,17 @@ a:hover { color: var(--ink); }
 .open.frame { overflow: hidden; clip-path: inset(0 round var(--photo-radius)); }
 
 /* The work */
-.work { padding-block: var(--section-gap); display: flex; flex-direction: column; gap: 32px; }
+.work { padding-block: var(--section-gap) clamp(16px, 3vh, 40px); display: flex; flex-direction: column; gap: 32px; }
 /* Layered parallax gallery. Each piece sits on a 24-column grid (12 on phones), staggered,
    and lifts away at its own speed once it passes the middle of the screen. Slots and speeds live in the script below. */
 .grid {
   display: grid;
   grid-template-columns: repeat(24, minmax(0, 1fr));
   column-gap: var(--grid-gap);
-  row-gap: clamp(32px, 5vh, 64px);
+  grid-auto-rows: 4px; /* masonry rows: pieces span as many as their height needs (see place()) */
+  row-gap: 0;
   align-items: start;
-  padding-block: clamp(12px, 3vh, 32px) clamp(24px, 5vh, 64px);
+  padding-block: clamp(12px, 3vh, 32px) clamp(8px, 2vh, 24px);
 }
 .piece { min-width: 0; }
 .piece .open { will-change: transform; aspect-ratio: 3 / 4; }
@@ -398,7 +399,7 @@ body.locked { overflow: hidden; }
   .mood img { object-position: 50% 50%; }
 }
 @media (max-width: 640px) {
-  .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); --grid-gap: 14px; row-gap: clamp(28px, 5vh, 48px); }
+  .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); --grid-gap: 14px; }
   .collection-head, .interlude { grid-template-columns: minmax(0, 1fr); }
   .hero, .collection.flip .hero, .collection-text, .collection.flip .collection-text, .collection.no-hero .collection-text, .interlude > div { grid-column: 1 / -1; }
   .collection-text { grid-row: 2; }
@@ -560,6 +561,7 @@ function photoButton(i, large) {
         b.style.aspectRatio = img.naturalWidth + ' / ' + img.naturalHeight;
         b.classList.add('whole');
         img.style.transform = '';
+        if (typeof place === 'function' && b.closest('.grid')) place();
       }
     });
   }
@@ -631,9 +633,9 @@ const SPEEDS = {
 // No two slots share a left or right edge, tops are staggered, and none line up with the hero's edges.
 const LAYOUTS = {
   wide: { cols: 24, rows: 3, slots: [
-    ['3 / 11',  1,  0], ['16 / 22', 1, 24],
-    ['6 / 12',  2,  8], ['17 / 24', 2,  0],
-    ['2 / 8',   3, 18], ['13 / 20', 3,  3],
+    ['3 / 12',  1,  0], ['15 / 23', 1,  0],
+    ['6 / 13',  2,  0], ['16 / 25', 2,  0],
+    ['2 / 10',  3,  0], ['17 / 24', 3,  0],
   ]},
   narrow: { cols: 12, rows: 4, slots: [
     ['3 / 10',  1,  0],
@@ -648,21 +650,43 @@ function mirror(col, n) {
   const [a, b] = col.split('/').map(Number);
   return (n + 2 - b) + ' / ' + (n + 2 - a);
 }
+// Pieces flow down two lanes (left and right half) like masonry, so the lanes interlock instead of
+// waiting for whole rows. Each piece starts at least a fifth of the previous piece's height below it,
+// so neighbours never share a top, and a piece spanning both halves waits for both lanes.
+const ROW = 4; // px per grid row
 function place() {
   const size = narrowMQ.matches ? 'narrow' : 'wide';
   const layout = LAYOUTS[size], speeds = SPEEDS[size];
   const per = layout.slots.length;
-  grids.forEach(g => g.pieces.forEach((pc, i) => {
-    const pass = Math.floor(i / per) + g.flip;
-    const [slotCol, row, top] = layout.slots[i % per];
-    const col = pass % 2 ? mirror(slotCol, layout.cols) : slotCol;
-    pc.rest.style.gridColumn = col;
-    pc.rest.style.gridRow = String(Math.floor(i / per) * layout.rows + row);
-    pc.rest.style.paddingTop = top + '%';
-    const [a, b] = col.split('/').map(Number);
-    const half = layout.cols / 2 + 1; // first column line of the right half
-    pc.speed = speeds.lanes[b <= half ? 'left' : a >= half ? 'right' : 'both'];
-  }));
+  const half = layout.cols / 2 + 1; // first column line of the right half
+  grids.forEach(g => {
+    const cs = getComputedStyle(g.el);
+    const gapX = parseFloat(cs.columnGap) || 0;
+    const gapY = size === 'narrow' ? 16 : Math.min(28, Math.max(16, innerHeight * 0.025)); // space between pieces in a lane
+    const colW = (g.el.clientWidth - gapX * (layout.cols - 1)) / layout.cols;
+    const cursor = { left: 1, right: 1 };
+    let prevStart = 1, prevRows = 0;
+    g.pieces.forEach((pc, i) => {
+      const pass = Math.floor(i / per) + g.flip;
+      const slotCol = layout.slots[i % per][0];
+      const col = pass % 2 ? mirror(slotCol, layout.cols) : slotCol;
+      const [a, b] = col.split('/').map(Number);
+      const lane = b <= half ? 'left' : a >= half ? 'right' : 'both';
+      const w = (b - a) * colW + (b - a - 1) * gapX;
+      const ratio = pc.move.classList.contains('whole') && pc.img.naturalWidth ? pc.img.naturalHeight / pc.img.naturalWidth : 4 / 3;
+      const rows = Math.ceil(w * ratio / ROW);
+      const gapRows = Math.ceil(gapY / ROW);
+      const free = lane === 'both' ? Math.max(cursor.left, cursor.right) : cursor[lane];
+      const start = Math.max(free, i ? prevStart + Math.ceil(prevRows / 5) : 1);
+      pc.rest.style.gridColumn = col;
+      pc.rest.style.gridRow = start + ' / span ' + rows;
+      pc.rest.style.paddingTop = '';
+      if (lane === 'both') cursor.left = cursor.right = start + rows + gapRows;
+      else cursor[lane] = start + rows + gapRows;
+      prevStart = start; prevRows = rows;
+      pc.speed = speeds.lanes[lane];
+    });
+  });
   movers.forEach(m => { if (m.kind !== 'piece') m.speed = speeds[m.kind]; });
   move();
 }
@@ -677,7 +701,7 @@ function move() {
     const r = m.rest.getBoundingClientRect(); // the resting element never moves, so this is where it sits
     if (r.bottom < -vh || r.top > 2 * vh) return; // far off screen: skip
     // centre of what moves vs. middle of the screen (a piece's photo sits at the bottom of its cell)
-    const d = (m.kind === 'piece' ? r.bottom - r.width * 2 / 3 : r.top + r.height / 2) - vh / 2;
+    const d = (m.kind === 'piece' ? r.top + m.move.offsetHeight / 2 : r.top + r.height / 2) - vh / 2;
     // Everything sits at rest until it passes the middle of the screen, then each layer pulls away
     // upward at its own speed. Layers only overlap while scrolling away, never while arriving.
     const lift = Math.min(0, d);
@@ -690,7 +714,8 @@ function move() {
 }
 function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(move); } }
 addEventListener('scroll', onScroll, { passive: true });
-addEventListener('resize', onScroll);
+let placeTimer = 0;
+addEventListener('resize', () => { clearTimeout(placeTimer); placeTimer = setTimeout(place, 120); onScroll(); });
 narrowMQ.addEventListener('change', place);
 calmMQ.addEventListener('change', move);
 place();
