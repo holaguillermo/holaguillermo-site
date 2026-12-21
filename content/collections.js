@@ -20,12 +20,12 @@ window.COLLECTIONS = [
     title: 'Biofilia',
     text: 'Exploring the tendency to seek connections with nature and other living things',
     hero: '2131',
-    photos: ['1182', '1215', 'blackbird', 'sudanese-vase', '2122', '2144', '2146'],
+    photos: ['blackbird', '1215', '1182', 'sudanese-vase', '2122', '2144', '2146'],
   },
   {
     title: 'Standing forms',
-    hero: '1221',
-    photos: ['1186', '1196', '1130', '1110'],
+    hero: '1196',
+    photos: ['1221', '1186', '1130', '1110'],
   },
   {
     title: 'Pattern and line',
